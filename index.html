@@ -1,0 +1,872 @@
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رحلة في أسرار سورة الكهف | الثالثة إعدادي</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Amiri -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        amber: {
+                            450: '#fbbf24',
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        amiri: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #064e3b 50%, #022c22 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.2;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #fef08a 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.6);
+        }
+
+        .btn-gold:active {
+            transform: translateY(1px);
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.03); opacity: 1; }
+        }
+
+        .pulse-anim {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+
+        .shake {
+            animation: shakeAnim 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shakeAnim {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen overflow-x-hidden">
+
+    <!-- Sound Effects Setup using Web Audio API -->
+    <script>
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playTone(freq, type, duration) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+            click() { this.playTone(600, 'sine', 0.08); }
+            correct() { 
+                this.init();
+                this.playTone(523.25, 'triangle', 0.15); 
+                setTimeout(() => this.playTone(659.25, 'triangle', 0.15), 100);
+                setTimeout(() => this.playTone(783.99, 'triangle', 0.3), 200);
+            }
+            wrong() { 
+                this.init();
+                this.playTone(220, 'sawtooth', 0.2); 
+                setTimeout(() => this.playTone(180, 'sawtooth', 0.3), 150);
+            }
+            win() {
+                this.init();
+                const notes = [440, 554.37, 659.25, 880];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.4), i * 120);
+                });
+            }
+        }
+        const sounds = new SoundEngine();
+    </script>
+
+    <!-- Top Navigation / Header -->
+    <header class="w-full p-4 glass-panel border-b border-amber-500/30 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-emerald-600 flex items-center justify-center text-xl shadow-lg border border-amber-300">
+                    <i class="fa-solid fa-book-quran"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-black text-amber-400 leading-tight">فرسان سورة الكهف</h1>
+                    <p class="text-xs text-emerald-300">مقرر الثالثة إعدادي (الآيات 26 - 110)</p>
+                </div>
+            </div>
+
+            <!-- Score & Stats Dashboard -->
+            <div id="stats-bar" class="hidden flex items-center gap-4 text-sm font-bold bg-slate-900/80 px-4 py-2 rounded-full border border-amber-500/40">
+                <div class="flex items-center gap-1.5 text-amber-400">
+                    <i class="fa-solid fa-star text-base"></i>
+                    <span id="score-val">0</span>
+                </div>
+                <div class="w-px h-4 bg-slate-700"></div>
+                <div class="flex items-center gap-1 text-red-500">
+                    <span id="lives-container" class="flex gap-1 text-sm">
+                        <i class="fa-solid fa-heart"></i>
+                        <i class="fa-solid fa-heart"></i>
+                        <i class="fa-solid fa-heart"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-4 relative z-10 max-w-4xl mx-auto w-full my-4">
+
+        <!-- SCREEN 1: START SCREEN -->
+        <section id="start-screen" class="w-full glass-panel rounded-3xl p-6 md:p-10 text-center relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="inline-block p-4 rounded-full bg-emerald-900/60 border border-amber-400/40 mb-6 pulse-anim">
+                <i class="fa-solid fa-kaaba text-5xl text-amber-400"></i>
+            </div>
+
+            <h2 class="text-3xl md:text-5xl font-black mb-4 tracking-wide">
+                مسابقة <span class="gold-gradient">سورة الكهف</span> التفاعلية
+            </h2>
+            <p class="text-slate-300 text-base md:text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
+                اختبر معرفتك وفهمك للجزء الثاني والثالث من سورة الكهف (من الآية 26 إلى آخر السورة). 
+                تشمل الرحلة: قصص السورة (صاحب الجنتين، موسى والخضر، ذو القرنين)، المفردات، والدروس العقدية والحكمية!
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-right">
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-emerald-500/30 flex items-center gap-3">
+                    <i class="fa-solid fa-tree text-2xl text-emerald-400"></i>
+                    <div>
+                        <h4 class="font-bold text-amber-300 text-sm">المرحلة الأولى</h4>
+                        <p class="text-xs text-slate-400">صاحب الجنتين والباقيات الصالحات</p>
+                    </div>
+                </div>
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-emerald-500/30 flex items-center gap-3">
+                    <i class="fa-solid fa-ship text-2xl text-cyan-400"></i>
+                    <div>
+                        <h4 class="font-bold text-amber-300 text-sm">المرحلة الثانية</h4>
+                        <p class="text-xs text-slate-400">رحلة موسى والخضر (العلم والصبر)</p>
+                    </div>
+                </div>
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-emerald-500/30 flex items-center gap-3">
+                    <i class="fa-solid fa-shield-halved text-2xl text-amber-400"></i>
+                    <div>
+                        <h4 class="font-bold text-amber-300 text-sm">المرحلة الثالثة</h4>
+                        <p class="text-xs text-slate-400">قصة ذي القرنين وخاتمة السورة</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="btn-gold text-slate-950 font-black text-xl px-10 py-4 rounded-2xl w-full md:w-auto shadow-2xl flex items-center justify-center gap-3 mx-auto">
+                <span>ابدأ الرحلة الآن</span>
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 2: GAMEPLAY (QUIZ & INTERACTIVE) -->
+        <section id="game-screen" class="hidden w-full glass-panel rounded-3xl p-6 md:p-8 relative">
+            <!-- Level / Stage Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center text-sm font-bold mb-2">
+                    <span id="stage-title" class="text-amber-400">المرحلة 1: قصة صاحب الجنتين</span>
+                    <span id="question-count" class="text-emerald-300">السؤال 1 / 10</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="bg-slate-900/80 rounded-2xl p-6 border border-amber-500/20 mb-6 min-h-[160px] flex flex-col justify-center relative">
+                <span id="category-tag" class="absolute top-3 left-4 text-xs font-bold px-3 py-1 bg-emerald-950 border border-emerald-500/40 rounded-full text-emerald-300">
+                    مفاهيم وقيم
+                </span>
+                
+                <!-- Ayah Context display if available -->
+                <div id="ayah-context" class="hidden quran-text text-amber-200 text-lg md:text-xl text-center mb-4 p-3 bg-slate-950/60 rounded-xl border border-amber-500/30">
+                </div>
+
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-center leading-relaxed">
+                    جاري تحميل السؤال...
+                </h3>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Dynamically Inserted -->
+            </div>
+
+            <!-- Feedback / Explanation Box -->
+            <div id="feedback-box" class="hidden p-4 rounded-xl border text-sm font-bold mb-6 transition-all duration-300">
+                <div class="flex items-start gap-3">
+                    <i id="feedback-icon" class="text-2xl mt-0.5"></i>
+                    <div>
+                        <div id="feedback-title" class="text-base font-black mb-1"></div>
+                        <div id="feedback-text" class="font-normal leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden btn-gold text-slate-950 font-black text-lg px-8 py-3 rounded-xl flex items-center gap-2">
+                    <span>التالي</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: INTERACTIVE MINI-GAME (Building Dhul-Qarnayn's Wall) -->
+        <section id="minigame-screen" class="hidden w-full glass-panel rounded-3xl p-6 md:p-8 text-center relative">
+            <h3 class="text-2xl md:text-3xl font-black text-amber-400 mb-2">تحدي بناء الردم! (ذو القرنين)</h3>
+            <p class="text-slate-300 text-sm mb-6">اضغط بسرعة على كتل زُبَرِ الحَدِيدِ (الحديد) وَالْقِطْرِ (النحاس المذاب) لبناء الردم ومحاصرة يأجوج ومأجوج قبل انتهاء الوقت!</p>
+
+            <div class="flex justify-between items-center mb-4 px-4 bg-slate-900/80 py-2 rounded-xl border border-slate-700">
+                <div class="text-amber-400 font-bold text-lg">الكتل المجمعة: <span id="wall-blocks">0</span> / 12</div>
+                <div class="text-red-400 font-bold text-lg">الوقت المتبقي: <span id="wall-timer">15</span>s</div>
+            </div>
+
+            <!-- Wall Arena -->
+            <div id="wall-arena" class="h-64 bg-slate-950 rounded-2xl border-2 border-dashed border-amber-500/40 relative overflow-hidden flex items-end justify-center p-2">
+                <div id="built-wall" class="w-full bg-gradient-to-t from-amber-700 to-amber-900 border-t-4 border-amber-400 transition-all duration-300 rounded-t-lg flex items-center justify-center font-black text-amber-200 text-xl" style="height: 0%;">
+                    <span id="wall-percentage">0%</span>
+                </div>
+                <!-- Dynamic Falling Blocks -->
+                <div id="spawn-area" class="absolute inset-0 pointer-events-auto"></div>
+            </div>
+
+            <button id="start-wall-btn" onclick="startWallMiniGame()" class="mt-6 btn-gold text-slate-950 font-black text-lg px-8 py-3 rounded-xl inline-flex items-center gap-2">
+                <span>ابدأ البناء!</span>
+                <i class="fa-solid fa-hammer"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 4: GAME OVER / RESULTS -->
+        <section id="result-screen" class="hidden w-full glass-panel rounded-3xl p-8 md:p-12 text-center relative">
+            <div id="result-badge" class="w-24 h-24 rounded-full bg-amber-500/20 border-2 border-amber-400 mx-auto flex items-center justify-center text-5xl text-amber-400 mb-6 pulse-anim">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <h2 id="result-title" class="text-3xl md:text-5xl font-black mb-2 gold-gradient">مبارك! أتممت الاختبار بنجاح</h2>
+            <p id="result-subtitle" class="text-slate-300 text-lg mb-8">لقد أظهرت إتقاناً ممتازاً لمقرر سورة الكهف!</p>
+
+            <!-- Final Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8 max-w-lg mx-auto">
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
+                    <div class="text-slate-400 text-xs mb-1">النتيجة النهائية</div>
+                    <div id="final-score" class="text-2xl md:text-3xl font-black text-amber-400">0</div>
+                </div>
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
+                    <div class="text-slate-400 text-xs mb-1">الإجابات الصحيحة</div>
+                    <div id="final-accuracy" class="text-2xl md:text-3xl font-black text-emerald-400">0/0</div>
+                </div>
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 col-span-2 md:col-span-1">
+                    <div class="text-slate-400 text-xs mb-1">التقييم الفقهي</div>
+                    <div id="final-rank" class="text-lg font-bold text-cyan-300">ممتـاز</div>
+                </div>
+            </div>
+
+            <!-- Key Lessons Summary Card -->
+            <div class="bg-slate-900/60 p-5 rounded-2xl border border-emerald-500/30 text-right mb-8 max-w-2xl mx-auto">
+                <h4 class="font-bold text-amber-400 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb"></i> من دروس السورة المقررة (الآيات 26-110):
+                </h4>
+                <ul class="text-xs md:text-sm text-slate-300 space-y-1.5 list-disc list-inside">
+                    <li>العلم اللدني والمواظبة على طلب العلم والصبر على المعلم (قصة موسى والخضر).</li>
+                    <li>تجسيد قيمة العدل والتواضع في الحكم واستغلال القوة للخير (ذو القرنين).</li>
+                    <li>الفرق بين الفناء في الدنيا (صاحب الجنتين) والعمل للباقيات الصالحات.</li>
+                    <li>إخلاص العمل لله ومتابعة شرعه لنجاة من الخسران يوم القيامة.</li>
+                </ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="restartGame()" class="btn-gold text-slate-950 font-black text-lg px-8 py-3 rounded-xl flex items-center justify-center gap-2">
+                    <span>إعادة الاختبار</span>
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full p-4 text-center text-xs text-slate-400 glass-panel border-t border-slate-800">
+        <p>مصمم وفق مقرر مادة التربية الإسلامية - السنة الثالثة ثانوي إعدادي (المملكة المغربية)</p>
+    </footer>
+
+    <!-- GAME LOGIC SCRIPT -->
+    <script>
+        // QUESTION BANK (Surah Al-Kahf Verses 26 to 110 & Middle School Curriculum Integration)
+        const questionsData = [
+            // Stage 1: Verses 26-59 (Owner of Two Gardens, Worldly Life, Pride)
+            {
+                stage: "المرحلة الأولى: قصة صاحب الجنتين والأمثال",
+                ayah: "وَاضْرِبْ لَهُم مَّثَلًا رَّجُلَيْنِ جَعَلْنَا لأَحَدِهِمَا جَنَّتَيْنِ مِنْ أَعْنَابٍ...",
+                question: "ما السبب الرئيس في هلاك صاحب الجنتين وحرمان جنته؟",
+                options: [
+                    "ضعف المحصول والآفات الزراعية",
+                    "الكبر والغرور ونكران يوم البعث والنعمة",
+                    "بخل الشريك وسرقته للمال",
+                    "عدم قدرته على سقي الأرض"
+                ],
+                correct: 1,
+                explanation: "سبب هلاكه هو اغتراره بكثرة ماله وجنتيه ونكرانه أن النعمة من الله، وقوله (ما أظن أن تبيد هذه أبداً وما أظن الساعة قائمة).",
+                category: "فهم القصة والدروس"
+            },
+            {
+                stage: "المرحلة الأولى: قصة صاحب الجنتين والأمثال",
+                ayah: "وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا",
+                question: "ما المقصود بـ 'الْبَاقِيَاتُ الصَّالِحَاتُ' في الآية الكريمة؟",
+                options: [
+                    "الأموال والقصور الضخمة",
+                    "الأولاد والأقرباء",
+                    "الأعمال الصالحة ومنها التسبيح والتحميد والذكر",
+                    "التجارة الناجحة في الدنيا"
+                ],
+                correct: 2,
+                explanation: "الباقيات الصالحات هي كل عمل صالح يبقى أثره وثوابه عند الله تعالى، كالأذكار (سبحان الله، الحمد لله) والصلوات والأعمال الخيرة.",
+                category: "مفردات ومفاهيم"
+            },
+            {
+                stage: "المرحلة الأولى: قصة صاحب الجنتين والأمثال",
+                ayah: "وَقُلِ الْحَقُّ مِن رَّبِّكُمْ ۖ فَمَن شَاءَ فَلْيُؤْمِن وَمَن شَاءَ فَلْيَكْفُرْ...",
+                question: "تؤكد هذه الآية الكريمة على مبدأ إسلامي مهم وهو:",
+                options: [
+                    "حرية الإختيار والمسؤولية الفردية عن الإيمان",
+                    "إجبار الناس على الدخول في الدين",
+                    "التخلي عن الدعوة إلى الله",
+                    "مساواة المؤمن والكافر في الآخرة"
+                ],
+                correct: 0,
+                explanation: "تؤكد الآية أن الحق بيّن ومستقر، وأن الإنسان يتحمل مسؤولية اختياره وحريته الاعتقادية مع بيان جزاء كل اختيار.",
+                category: "قيم وعقيدة"
+            },
+
+            // Stage 2: Verses 60-82 (Moses & Al-Khidr: Knowledge & Patience)
+            {
+                stage: "المرحلة الثانية: رحلة موسى والخضر (العلم والصبر)",
+                ayah: "وَإِذْ قَالَ مُوسَىٰ لِفَتَاهُ لَا أَبْرَحُ حَتَّىٰ أَبْلُغَ مَجْمَعَ الْبَحْرَيْنِ أَوْ أَمْضِيَ حُقُبًا",
+                question: "ما القيمة الإيمانية والأخلاقية الرفيعة التي تتجلى في حرص النبي موسى عليه السلام على الرحلة؟",
+                options: [
+                    "حب السفر والتجارة",
+                    "التواضع والصبر في طلب العلم والارتحال لأجله",
+                    "البحث عن الكنوز في البحر",
+                    "حب الرئاسة والتفوق على الناس"
+                ],
+                correct: 1,
+                explanation: "ضرب موسى عليه السلام أروع مثال في التواضع وشدة الرحلة والصبر في سبيل التزود بالعلم من العبد الصالح الخضر.",
+                category: "قيم ومفهوم"
+            },
+            {
+                stage: "المرحلة الثانية: رحلة موسى والخضر (العلم والصبر)",
+                ayah: "قَالَ لَهُ مُوسَىٰ هَلْ أَتَّبِعُكَ عَلَىٰ أَن تُعَلِّمَنِ مِمَّا عُلِّمْتَ رُشْدًا",
+                question: "ما الشرط الأساسي الذي اشترطه الخضر على موسى عليه السلام ليرافقه؟",
+                options: [
+                    "أن يدفع له أجراً على التعليم",
+                    "أن لا يسأله عن أي شيء يصنعه حتى يبين له هو أسبابه",
+                    "أن يساعده في بناء الجدار فوراً",
+                    "أن يترك فتاه ولا يصحبه"
+                ],
+                correct: 1,
+                explanation: "اشترط الخضر: (فَإِنِ اتَّبَعْتَنِي فَلَا تَسْأَلْنِي عَن شَيْءٍ حَتَّىٰ أُحْدِثَ لَكَ مِنْهُ ذِكْرًا) تعليماً للصبر وعدم التعجل.",
+                category: "أحداث القصة"
+            },
+            {
+                stage: "المرحلة الثانية: رحلة موسى والخضر (العلم والصبر)",
+                ayah: "أَمَّا السَّفِينَةُ فَكَانَتْ لِمَسَاكِينَ يَعْمَلُونَ فِي الْبَحْرِ...",
+                question: "ما الحكمة الإلهية الظاهرة من خرق الخضر لسفينة المساكين؟",
+                options: [
+                    "تدميرها لكي لا يبحروا مجدداً",
+                    "إعابتها ظاهرياً لحمايتها من ملك غاصب يأخذ كل سفينة صالحة غصباً",
+                    "إغراق من كان فيها من الركاب",
+                    "معاقبة أهل القرية"
+                ],
+                correct: 1,
+                explanation: "خرق السفينة كان رحمة وحماية للمساكين حتى يعيبها فلا يأخذها الملك الغاصب، وهو ما يمثل قضاء الله الخفي الرحيم.",
+                category: "حكمة وأحكام"
+            },
+            {
+                stage: "المرحلة الثانية: رحلة موسى والخضر (العلم والصبر)",
+                ayah: "وَأَمَّا الْجِدَارُ فَكَانَ لِغُلَامَيْنِ يَتِيمَيْنِ فِي الْمَدِينَةِ وَكَانَ تَحْتَهُ كَنزٌ لَّهُمَا...",
+                question: "ما السبب الرئيس الذي جعل الله يحفظ كنز اليتيمين ويقيم الخضر الجدار لهما؟",
+                options: [
+                    "لأن أهل القرية أدوهم وأكرموا ضيافتهم",
+                    "لأن أباهما كان صالحاً (فظفرا بحفظ الله لكرم أبيهما)",
+                    "لأن الكنز كان مخصصاً لبناء مسجد",
+                    "لأن الجدار كان ملكاً للخضر نفسه"
+                ],
+                correct: 1,
+                explanation: "قال تعالى: (وَكَانَ أَبُوهُمَا صَالِحًا)، فصلاح الآباء ينفع الأبناء ويجلب حفظ الله ورعايته لهم.",
+                category: "الدروس والعبر"
+            },
+
+            // Stage 3: Verses 83-110 (Dhul-Qarnayn, Gog & Magog, Finale)
+            {
+                stage: "المرحلة الثالثة: قصة ذي القرنين وخاتمة السورة",
+                ayah: "وَيَسْأَلُونَكَ عَن ذِي الْقَرْنَيْنِ ۖ قُلْ سَأَتْلُو عَلَيْكُم مِّنْهُ ذِكْرًا",
+                question: "بماذا اتصف الملك الصالح 'ذو القرنين' في تدبيره وحكمه في الأرض؟",
+                options: [
+                    "بالبطش والاستبداد واستغلال الشعوب",
+                    "بالعدل، واستعمال أسباب القوة والتمكين في الإصلاح، ونسبة الفضل لله",
+                    "بالاعتزال والانطواء وتجنب السفر",
+                    "بالاهتمام بجمع الأموال والكنوز فقط"
+                ],
+                correct: 1,
+                explanation: "ذو القرنين نموذج للحاكم الصالح العادل الذي مكّن الله له في الأرض، فأخذ بالأسباب ونشر العدل ولم يغتر بقوته.",
+                category: "صفات ودروس"
+            },
+            {
+                stage: "المرحلة الثالثة: قصة ذي القرنين وخاتمة السورة",
+                ayah: "آتُونِي زُبَرَ الْحَدِيدِ ۖ حَتَّىٰ إِذَا سَاوَىٰ بَيْنَ الصَّدَفَيْنِ قَالَ انفُخُوا...",
+                question: "ما المادتان اللتان استخدمهما ذو القرنين لبناء السد (الردم) العظيم؟",
+                options: [
+                    "الحجارة والطين",
+                    "قطع الحديد (زبر الحديد) والنحاس المذاب (القطر)",
+                    "الخشب والرمال",
+                    "الذهب والفضة"
+                ],
+                correct: 1,
+                explanation: "استخدم زبر الحديد (قطع الحديد الضخمة) وصَبّ عليها القِطْر (النحاس المذاب) لبناء سد متين صلب لا يستطيع يأجوج ومأجوج تسوره.",
+                category: "مفردات وأحداث"
+            },
+            {
+                stage: "المرحلة الثالثة: قصة ذي القرنين وخاتمة السورة",
+                ayah: "قُلْ هَلْ نُنَبِّئُكُم بِالأَخْسَرِينَ أَعْمَالًا * الَّذِينَ ضَلَّ سَعْيُهُمْ فِي الْحَيَاةِ الدُّنْيَا...",
+                question: "من هم 'الأخسرون أعمالاً' كما بيّنت خاتمة سورة الكهف؟",
+                options: [
+                    "الذين يجمعون المال القليل",
+                    "الذين يظنون أنهم يحسنون صنعاً بينما أعمالهم باطلة لعدم الإخلاص والإيمان",
+                    "الفقراء الذين لا يملكون تجارة",
+                    "الذين يتركون السفر والتنقل"
+                ],
+                correct: 1,
+                explanation: "الأخسرون هم من ضل سعيهم وحبطت أعمالهم لأنها لم تكن قائمة على الإيمان الصحيح والإخلاص لله عز وجل.",
+                category: "عقيدة وخاتمة السورة"
+            },
+            {
+                stage: "المرحلة الثالثة: قصة ذي القرنين وخاتمة السورة",
+                ayah: "فَمَن كَانَ يَرْجُو لِقَاءَ رَبِّهِ فَلْيَعْمَلْ عَمَلًا صَالِحًا وَلا يُشْرِكْ بِعِبَادَةِ رَبِّهِ أَحَدًا",
+                question: "ختمت سورة الكهف بركنين أساسيين لقبول أي عمل صالح، هما:",
+                options: [
+                    "الشهرة والكثرة",
+                    "إخلاص العبادة لله وحده ومتابعة شرعه (موافقة السنة)",
+                    "المال الوفير والقوة البدنية",
+                    "الحفظ السريع والتلاوة الشفهية"
+                ],
+                correct: 1,
+                explanation: "شرطا قبول العمل الصالح: الإخلاص لله (ولا يشرك بعبادة ربه أحدا) وأن يكون العمل صالحاً وموافقاً لشرع الله.",
+                category: "القواعد الكبرى"
+            }
+        ];
+
+        // GAME STATE VARIABLES
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let lives = 3;
+        let answeredQuestions = 0;
+        let correctAnswersCount = 0;
+        let wallBlocksCount = 0;
+        let wallTimerInterval = null;
+        let isAnswered = false;
+
+        // DOM ELEMENTS
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const minigameScreen = document.getElementById('minigame-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const statsBar = document.getElementById('stats-bar');
+
+        const scoreVal = document.getElementById('score-val');
+        const livesContainer = document.getElementById('lives-container');
+        const progressBar = document.getElementById('progress-bar');
+        const stageTitle = document.getElementById('stage-title');
+        const questionCount = document.getElementById('question-count');
+
+        const ayahContext = document.getElementById('ayah-context');
+        const questionText = document.getElementById('question-text');
+        const categoryTag = document.getElementById('category-tag');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        // START GAME
+        function startGame() {
+            sounds.click();
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            statsBar.classList.remove('hidden');
+
+            currentQuestionIdx = 0;
+            score = 0;
+            lives = 3;
+            correctAnswersCount = 0;
+            updateStatsUI();
+            loadQuestion();
+        }
+
+        // UPDATE STATS UI
+        function updateStatsUI() {
+            scoreVal.innerText = score;
+            
+            // Render Lives Hearts
+            let heartsHTML = '';
+            for (let i = 0; i < 3; i++) {
+                if (i < lives) {
+                    heartsHTML += `<i class="fa-solid fa-heart text-red-500"></i>`;
+                } else {
+                    heartsHTML += `<i class="fa-regular fa-heart text-slate-600"></i>`;
+                }
+            }
+            livesContainer.innerHTML = heartsHTML;
+        }
+
+        // LOAD QUESTION
+        function loadQuestion() {
+            isAnswered = false;
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            const q = questionsData[currentQuestionIdx];
+
+            // Update Header & Progress
+            stageTitle.innerText = q.stage;
+            questionCount.innerText = `السؤال ${currentQuestionIdx + 1} / ${questionsData.length}`;
+            const progressPercent = ((currentQuestionIdx) / questionsData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Ayah Context
+            if (q.ayah) {
+                ayahContext.innerText = `﴿ ${q.ayah} ﴾`;
+                ayahContext.classList.remove('hidden');
+            } else {
+                ayahContext.classList.add('hidden');
+            }
+
+            // Question Details
+            questionText.innerText = q.question;
+            categoryTag.innerText = q.category;
+
+            // Render Options
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-right p-4 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 hover:border-amber-500/50 transition-all font-bold text-base flex items-center justify-between group`;
+                btn.onclick = () => selectOption(idx);
+                btn.innerHTML = `
+                    <span class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-amber-400 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                            ${getArabicLetter(idx)}
+                        </span>
+                        <span>${opt}</span>
+                    </span>
+                    <i class="fa-regular fa-circle text-slate-600 group-hover:text-amber-400"></i>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Check if time for Mini-Game trigger (e.g. after question 7 before Dhul Qarnayn wall)
+            if (currentQuestionIdx === 7 && !window.miniGameCompleted) {
+                triggerMiniGame();
+            }
+        }
+
+        function getArabicLetter(idx) {
+            return ['أ', 'ب', 'ج', 'د'][idx] || '';
+        }
+
+        // HANDLE OPTION SELECTION
+        function selectOption(selectedIdx) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = questionsData[currentQuestionIdx];
+            const buttons = optionsContainer.children;
+
+            if (selectedIdx === q.correct) {
+                // Correct Answer
+                sounds.correct();
+                score += 100;
+                correctAnswersCount++;
+                buttons[selectedIdx].classList.remove('bg-slate-900/90', 'border-slate-700');
+                buttons[selectedIdx].classList.add('bg-emerald-950', 'border-emerald-500', 'text-emerald-200');
+                buttons[selectedIdx].querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400 text-xl';
+
+                showFeedback(true, "إجابة صحيحة وموفقة!", q.explanation);
+            } else {
+                // Wrong Answer
+                sounds.wrong();
+                lives--;
+                buttons[selectedIdx].classList.remove('bg-slate-900/90', 'border-slate-700');
+                buttons[selectedIdx].classList.add('bg-red-950', 'border-red-500', 'text-red-200', 'shake');
+                buttons[selectedIdx].querySelector('i').className = 'fa-solid fa-circle-xmark text-red-400 text-xl';
+
+                // Highlight Correct One
+                buttons[q.correct].classList.remove('bg-slate-900/90', 'border-slate-700');
+                buttons[q.correct].classList.add('bg-emerald-950/60', 'border-emerald-500/60', 'text-emerald-300');
+
+                showFeedback(false, "إجابة خاطئة!", q.explanation);
+            }
+
+            updateStatsUI();
+            nextBtn.classList.remove('hidden');
+
+            if (lives <= 0) {
+                setTimeout(() => {
+                    endGame(false);
+                }, 1500);
+            }
+        }
+
+        // FEEDBACK BOX DISPLAY
+        function showFeedback(isCorrect, title, explanation) {
+            feedbackBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200', 'bg-red-950/80', 'border-red-500/40', 'text-red-200');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                feedbackIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else {
+                feedbackBox.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                feedbackIcon.className = 'fa-solid fa-triangle-exclamation text-red-400';
+            }
+
+            feedbackTitle.innerText = title;
+            feedbackText.innerText = explanation;
+        }
+
+        // NEXT QUESTION
+        function nextQuestion() {
+            sounds.click();
+            currentQuestionIdx++;
+
+            if (currentQuestionIdx < questionsData.length) {
+                loadQuestion();
+            } else {
+                endGame(true);
+            }
+        }
+
+        // MINI GAME LOGIC (Building Dhul-Qarnayn's Wall)
+        function triggerMiniGame() {
+            gameScreen.classList.add('hidden');
+            minigameScreen.classList.remove('hidden');
+        }
+
+        function startWallMiniGame() {
+            sounds.click();
+            document.getElementById('start-wall-btn').classList.add('hidden');
+            wallBlocksCount = 0;
+            let timeLeft = 12;
+
+            document.getElementById('wall-blocks').innerText = wallBlocksCount;
+            document.getElementById('wall-timer').innerText = timeLeft;
+            document.getElementById('built-wall').style.height = '0%';
+            document.getElementById('wall-percentage').innerText = '0%';
+
+            const spawnArea = document.getElementById('spawn-area');
+            spawnArea.innerHTML = '';
+
+            // Spawn loop
+            const spawnInterval = setInterval(() => {
+                if (timeLeft <= 0 || wallBlocksCount >= 12) {
+                    clearInterval(spawnInterval);
+                    return;
+                }
+                createFallingBlock(spawnArea);
+            }, 600);
+
+            // Timer loop
+            wallTimerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('wall-timer').innerText = timeLeft;
+
+                if (wallBlocksCount >= 12) {
+                    clearInterval(wallTimerInterval);
+                    clearInterval(spawnInterval);
+                    sounds.win();
+                    score += 200;
+                    updateStatsUI();
+                    setTimeout(() => {
+                        alert("ممتاز! لقد ساهمت في بناء الردم العظيم بحكمة وحرص.");
+                        finishMiniGame();
+                    }, 500);
+                } else if (timeLeft <= 0) {
+                    clearInterval(wallTimerInterval);
+                    clearInterval(spawnInterval);
+                    alert("انتهى الوقت! ساهمت بما استطعت في الردم.");
+                    finishMiniGame();
+                }
+            }, 1000);
+        }
+
+        function createFallingBlock(container) {
+            const block = document.createElement('div');
+            const isIron = Math.random() > 0.4;
+            
+            block.className = `absolute cursor-pointer p-3 rounded-lg font-bold text-xs shadow-lg transform hover:scale-110 transition-transform flex items-center gap-1 ${
+                isIron ? 'bg-slate-700 text-amber-300 border border-slate-500' : 'bg-amber-700 text-amber-100 border border-amber-400'
+            }`;
+            
+            block.innerHTML = isIron ? `<i class="fa-solid fa-cube"></i> حَدِيد` : `<i class="fa-solid fa-fire-flame-curved"></i> قِطْر`;
+            
+            const randomX = Math.random() * 75; // percentage
+            block.style.left = `${randomX}%`;
+            block.style.top = '0px';
+
+            let pos = 0;
+            const fallSpeed = 2 + Math.random() * 2;
+            const fallAnim = setInterval(() => {
+                pos += fallSpeed;
+                block.style.top = `${pos}px`;
+
+                if (pos > 220) {
+                    clearInterval(fallAnim);
+                    if (block.parentNode) block.parentNode.removeChild(block);
+                }
+            }, 30);
+
+            block.onclick = () => {
+                sounds.click();
+                clearInterval(fallAnim);
+                wallBlocksCount++;
+                document.getElementById('wall-blocks').innerText = wallBlocksCount;
+                const percentage = Math.min(100, Math.round((wallBlocksCount / 12) * 100));
+                document.getElementById('built-wall').style.height = `${percentage}%`;
+                document.getElementById('wall-percentage').innerText = `${percentage}%`;
+                
+                if (block.parentNode) block.parentNode.removeChild(block);
+            };
+
+            container.appendChild(block);
+        }
+
+        function finishMiniGame() {
+            window.miniGameCompleted = true;
+            minigameScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // END GAME (Victory or Game Over)
+        function endGame(isWin) {
+            gameScreen.classList.add('hidden');
+            minigameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const resultBadge = document.getElementById('result-badge');
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const finalScore = document.getElementById('final-score');
+            const finalAccuracy = document.getElementById('final-accuracy');
+            const finalRank = document.getElementById('final-rank');
+
+            finalScore.innerText = score;
+            finalAccuracy.innerText = `${correctAnswersCount} / ${questionsData.length}`;
+
+            if (isWin && lives > 0) {
+                sounds.win();
+                resultBadge.innerHTML = `<i class="fa-solid fa-trophy text-amber-400"></i>`;
+                resultTitle.innerText = "مبارك! أتممت الإختبار بنجاح";
+                resultSubtitle.innerText = "لقد أظهرت إتقاناً ممتازاً لمقرر سورة الكهف والدروس العقدية منها!";
+                
+                if (correctAnswersCount === questionsData.length) {
+                    finalRank.innerText = "فارس الكهف (ممتاز جداً)";
+                } else if (correctAnswersCount >= 7) {
+                    finalRank.innerText = "مستوعب للمفاهيم (جيد جداً)";
+                } else {
+                    finalRank.innerText = "مُجتاز (مقبول)";
+                }
+            } else {
+                sounds.wrong();
+                resultBadge.innerHTML = `<i class="fa-solid fa-heart-crack text-red-500"></i>`;
+                resultTitle.innerText = "لم تكتمل الرحلة!";
+                resultSubtitle.innerText = "نفدت محاولاتك، لكن يمكنك المحاولة مجدداً لترسيخ المفاهيم القرآنية.";
+                finalRank.innerText = "يحتاج مراجعة";
+            }
+        }
+
+        // RESTART GAME
+        function restartGame() {
+            window.miniGameCompleted = false;
+            startGame();
+        }
+    </script>
+</body>
+</html>
